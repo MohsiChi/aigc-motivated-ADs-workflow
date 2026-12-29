@@ -1,132 +1,137 @@
 # AIGC Agent Workflow
 
-> V1　输入一句话主题，5 个 Sub-Agent 协作生成一条短视频广告。<br>
-> V2　Agent Video Studio（Python SDK / CLI）· 局部返工 · 逐帧质检 · 同一商品多版成片 · [运行示例](#quickstart)
+> **V1** — Five agents turn a one-line brief into a short product ad.<br>
+> **V2** — Agent Video Studio, a Python SDK and CLI for revising individual shots, checking the result frame by frame and making several cuts of the same ad. [Try it locally](#quickstart)
 
-## 项目背景
+## How I ended up writing this
 
-我在[第一次提交的 README](https://github.com/MohsiChi/aigc-motivated-ADs-workflow/blob/94b3af03c08e249b4b9ca9baa0fac23bb27cc50c/README.md) 里写的是“本项目是对一段 AIGC 制作流程的反思性创作”。现在得改成两段了。
+In the [first README](https://github.com/MohsiChi/aigc-motivated-ADs-workflow/blob/94b3af03c08e249b4b9ca9baa0fac23bb27cc50c/README.md), I said this project grew out of one short film I'd helped make with AI. I should probably change “one” to “two” now.
 
-2026 年 7 月，我们团队做了《黑如漆·薄如纸 —— AIGC 唤醒龙山蛋壳黑陶古老文化血脉》（[完整视频](https://www.bilibili.com/video/BV1Brtg6AEgS/)）。立项参考历史文物及文献，我们自己写文案、做分镜，用 TeX 排版。镜头素材用即梦图生视频，首尾帧衔接转场，逐段经“生成、验收、返工”后进剪映剪辑。
+In July 2026, my team made [*Black as Lacquer, Thin as Paper*](https://www.bilibili.com/video/BV1Brtg6AEgS/), a short film about Longshan eggshell black pottery. We researched the pottery, wrote the narration, planned the shots and typeset the whole thing in TeX. We used Jimeng to animate the stills, matching the last frame of each shot to the first of the next. We went through the clips one by one, sent the ones we didn't like back for another pass, and edited the film in Jianying.
 
-当时这套流程完全可以跑通。让我觉得颇费时间的，倒是人对于细节强迫症式的完美渴求。关键帧不满意，反复“抽奖”，好不容易抽到一张满意的，拿去图生视频，又得接着抽。文案亦然，反复打磨，过于诗意化了，反倒有可能把蛋壳黑陶高柄杯的有关信息写得不够准确。
+I remember thinking how much time we could save if we were a little less fussy. Getting a keyframe I liked was a lottery. Getting a few good seconds of motion out of that keyframe meant playing the lottery all over again. With the narration, we ran the risk of polishing a line about a long-stemmed pottery cup until it sounded more poetic and said something a little less accurate.
 
-相较于这类科普短片，做商品 AI 广告，我以为牺牲些许对细节的把控以求快速成片，完全可以接受。当时的原话是“对于商品广告而言，完整性、时效性与推流方为第一性之所要”。
+For a product ad, I was willing to give up some of that control. I cared about getting the product details in, getting the ad out on time and getting the platform to put it in front of people.
 
-于是把上述人工制作流程移植到商品广告上，拆给 5 个 Agent 去做。输入一句“给这双鞋子做个广告”，按我事先写好的 [workflow](app/core/workflow.py) 跑。
+So I split the work we'd done by hand among five agents. I'd type “Make an ad for these shoes” and they'd run through [the steps I'd laid out](app/core/workflow.py).
 
-[编剧](app/agents/script_agent.py) → [提示词](app/agents/prompt_agent.py) → [素材生成](app/agents/generation_agent.py) → [规则质检](app/agents/review_agent.py) → [剪辑](app/agents/compose_agent.py) → `final.mp4`
+[Script](app/agents/script_agent.py) → [Prompts](app/agents/prompt_agent.py) → [Generation](app/agents/generation_agent.py) → [Review](app/agents/review_agent.py) → [Editing](app/agents/compose_agent.py) → `final.mp4`
 
-这就是 V1。任务、镜头各有一套状态机，按镜头质检、返工，SQLite 留痕，分镜、提示词、关键帧、片段、质检报告及成片按 `00~06` 落盘。（默认测试档用占位图和 FFmpeg 运镜，真实图生视频模型尚未接入。）
+That's V1. The job and each shot have separate state machines. A failed shot can go back for another pass. SQLite keeps the execution log. Each job gets a directory with numbered files and folders, from the brief to the final cut. The default demo uses placeholder images and FFmpeg camera moves. I haven't hooked up a production image-to-video model.
 
-## 后来又做了个 Bad Apple!!
+## Then I made a Bad Apple!! video
 
-[《Bad Apple!! · 朱蝕》](https://www.bilibili.com/video/BV1rZ1ozfEx8/) 发 B 站时，标题里我写了“一句话生成”。若把后面我让它返工的那些话也算上，远不止一句。
+When I posted [*Bad Apple!! · Zhūshí*](https://www.bilibili.com/video/BV1rZ1ozfEx8/) on Bilibili, I called it a one-prompt video. I left the revision requests out of that count.
 
-譬如初版 11 秒左右，灵梦闭眼，苹果往嘴边一贴，我看着就觉得不舒服。0:59 妖梦的刀弯了，1:10 小町的镰刀也弯了。原意是让衣摆飘一飘，结果刀身也跟着飘。至于封面，另画了一张，我反倒更喜欢片子里苹果刚抛起来的那一帧，还得就着这一帧再裁个 3:4 的竖版。
+About 11 seconds into an early cut, Reimu closed her eyes and the apple came up a little too close to her mouth. It looked awkward to me. At 0:59, Youmu's sword bent. At 1:10, so did Komachi's scythe. The bit of code that made the hem of a dress flutter was making the blade flutter too.
 
-前文所谓“对于细节强迫症式的完美渴求”，我自己倒是一点没少。
+I had a separate cover drawn. Then I went back through the footage, found the frame where the apple had just left her hand and decided I'd rather have a 3:4 crop of that.
 
-做这部 MV 没用到我上面写的 5 个 Agent。基模的能力突飞猛进，调用图像工具、写渲染程序、编排时间轴、用 FFmpeg 分段出片，一个通用 Agent 就能做。原先我写一套 workflow 供 Agent 做视频用，现在我让它做个视频，它顺带把做这条视频所需的 workflow 也写了。
+So much for being less fussy.
 
-这也让我重新考虑了一下，我当初想省掉的究竟是哪部分时间。苹果离脸多远看着舒服，我乐意让它反复改。可我既已指出妖梦的刀弯了，凡是用了同一段形变代码的道具，理应一并查一遍。难道魔理沙的扫帚、咲夜的飞刀、小町的镰刀，还得我挨个报时间码，改完了再从头看到尾，看看有没有把我原先满意的地方也给改了？
+I didn't use any of the five agents from V1. In the meantime, the underlying models had gotten remarkably good at writing code. A single general-purpose agent could call the image tools, write the renderer, lay out the timeline and run FFmpeg on the film in sections. I'd written a workflow so an agent could make a video. By the time I made *Bad Apple!!*, I could ask an agent for the video and it would write the workflow as it went.
 
-所以 [V2](docs/05-V2转型方案.md) 改得比较彻底。我把编排 workflow 这件事交还给 Agent，自己做一套供它调用的视频制作工具。每一镜用了哪些素材，哪些镜头共用一段动效，上一版哪些地方我已经验收过，都记在工程里。哪怕另开个会话，Agent 也能接着改。受影响的镜头一并查，只渲染需要返工的部分，最后拿两版成片逐帧比对。
+I started to think about where I actually wanted to save time. I'm quite happy to spend time getting the apple the right distance from Reimu's face. But once I've pointed out a bent sword, I'd like the software to check every prop that went through the same bit of code. Do I really have to go back through the film, write down the timecodes for Marisa's broom, Sakuya's knives and Komachi's scythe, then watch the whole thing again to see what else the fix changed?
 
-## 还是拿商品广告做测试
+That's why I changed direction with [V2](docs/05-V2转型方案.md). I leave the workflow to the agent. I write the tools it calls. The project records which assets went into each shot, which shots share an effect, and what I've already signed off on. An agent starting a fresh session can pick up where I left off, find the shots an edit affects, render just those shots and compare both cuts frame by frame.
 
-[M1](docs/07-V2.0-M1开发与验收.md) 先用程序画了个保温杯。假定这条广告我看过了，其他地方都满意，单把第二镜的 `500 mL` 往上挪一点，别挡住杯标。
+## Back to product ads
 
-| 原版 · y = 960 | 请求位置 · y = 560 | 修订版 · y = 654 |
+For [M1](docs/07-V2.0-M1开发与验收.md), I drew an insulated bottle in code and made a 15-second ad for it. Here's the sort of edit I had in mind.
+
+> Move the `500 mL` label up a bit in the second shot. Don't cover the logo. I like everything else as it is.
+
+| Original · y = 960 | Requested · y = 560 | Revised · y = 654 |
 | :---: | :---: | :---: |
-| ![原版的 500 mL 字幕位于杯底](docs/images/cup-175-before.png) | ![预演请求位置时，字幕遮住了杯标](docs/images/cup-175-request.png) | ![修订版把字幕移至杯标下方，留出 24 像素](docs/images/cup-175-after.png) |
+| ![The 500 mL label sits near the base of the bottle.](docs/images/cup-175-before.png) | ![The requested position would cover the logo.](docs/images/cup-175-request.png) | ![The label clears the logo by 24 pixels.](docs/images/cup-175-after.png) |
 
-上图是第 175 帧（从 0 开始计）。左右两张取自改动前后的 MP4。中间那张按指定坐标预演，真这么放，杯标就没了。
+This is frame 175, counting from zero. The left and right images came from the two MP4s. The middle one is a preview of what would happen if the editor took my coordinates literally.
 
-杯标保护框的下沿在 `y=630`，又要求留 24 px 间距。字幕从 `960` 往上挪，离 `560` 最近的合法位置便是 `654`。全片 15 秒，25 fps，只重新合成、编码了第二镜的 200 帧。首尾两镜共 175 帧，解码后逐帧相同。第二镜另在编码前比过一遍，新旧字幕框以外改动的像素数为 0。
+The logo's protected area ends at `y=630`. I asked for 24 pixels of clearance, so the closest safe position to `560` is `654`.
 
-我还专门试了下，[只抹掉其中一帧的 `500 mL`](tests/studio/test_regression.py)，字幕卡的底色、位置、两边的刻度分毫不动。单看坐标自然是对的，实际解码检查时这一帧就报了 `GLYPH_MISSING`。
+The 15-second ad has 375 frames at 25 fps. Studio only had to composite and re-encode the 200 frames in the second shot. The other 175 frames were byte-for-byte identical after decoding. I also checked the second shot **before encoding**. Every changed pixel fell inside the old or new label rectangle.
 
-[M2](docs/08-V2.0-M2开发与验收.md) 能导入 V1 任务和本地 MP4，字幕、透明图案分层，动效参数可以单镜改也可以共用。已经压进 MP4 的字幕得另有干净底片才能换。
+I tried [erasing just the lettering for one frame](tests/studio/test_regression.py). The background, tick marks and coordinates were all exactly right. The check on the decoded video caught the missing `500 mL` and reported `GLYPH_MISSING`.
 
-到 [V2.1-M3](docs/09-V2.1-M3开发与验收.md)，拿 Raspberry Pi 3 Model B+ 做了三种开头，各出一条竖版、一条方版，共六条 10 秒的广告。封面沿用做《朱蝕》时的办法，各自从成片里挑一帧裁成 3:4。
+[M2](docs/08-V2.0-M2开发与验收.md) lets me bring in a V1 job or local MP4s, put captions and transparent graphics on separate layers, and edit an effect in one shot or everywhere it's shared. If a caption is already baked into the MP4, I still need a clean source clip to replace it.
 
-| 反馈 | 实际改动 | 重编码帧数 |
+For [V2.1-M3](docs/09-V2.1-M3开发与验收.md), I made six 10-second ads for a Raspberry Pi 3 Model B+. I tried three openings and rendered each in portrait and square formats. For each cover I went back to the trick I used on *Bad Apple!!* and cropped a frame from the finished cut to 3:4.
+
+| What I asked for | What changed | Frames re-encoded |
 | --- | --- | ---: |
-| A 竖版第二镜字幕再抬高 40 px | 只改这一镜，六张封面都保留 | 90 |
-| 六版的价格和标价年月一起改 | 竖版和方版各重做一个共享尾镜，更新两张带价封面 | 170 |
-| A 竖版第 119 帧的光效有问题 | 查到六条候选片都受影响，经确认后取回上次通过的片段 | 0 |
-| 方版的标识会被平台控件挡住 | 调整三条方版共用的尾镜，更新一张封面 | 85 |
+| Raise the caption 40 px in shot 2 of the A portrait cut. | Just that shot. All six covers stayed the same. | 90 |
+| Update the price and its date in all six cuts. | Two shared end shots, one per aspect ratio, and the two covers that showed the price. | 170 |
+| Check the lighting at frame 119 of the A portrait cut. | All six candidate cuts had the same fault. After approval, Studio reused the last good clips. | 0 |
+| Move the logo out from under the platform controls in the square cuts. | One end shot shared by all three square cuts, plus one cover. | 85 |
 
-这里的商品原图及两次[历史定价](docs/10-V2.1-M3对照实验.md)仅用于本地测试，未作实际投放。当前模板只试了小型电子产品，静音。
+I used the product photos and [historical prices](docs/10-V2.1-M3对照实验.md) for local tests only. None of these ads ran on a platform. The current template produces silent videos, and I've only tried it on small electronics.
 
-## 对照实验
+## What if I just let the agent write a script?
 
-既然 Agent 连 workflow 都能现写，我直接把素材丢给它，让它写脚本改，跟用我这套东西改，能差多少？
+I gave two agents in separate sessions the same source images, starting cuts and low-level rendering tools. Both could write scripts and reuse them in later rounds. One also had Studio. Each got three products and four rounds of revisions per product.
 
-我让两个独立的 Agent 各做一遍。同样的原图、起始片和底层渲染工具，三个商品，每个改四轮。一组自己写脚本，另一组可以用 Studio。自己写好的脚本，下一轮当然也可以接着用。
-
-| [实测项目](docs/10-V2.1-M3对照实验.md) | 直接写脚本 | 使用 Studio |
+| [Results](docs/10-V2.1-M3对照实验.md) | Agent writing scripts | Agent with Studio |
 | --- | ---: | ---: |
-| 从收到反馈到独立验收完成的中位耗时 | **64.73 秒** | **123.09 秒** |
-| 返工累计重编码 | 1,035 帧 | 1,035 帧 |
-| 授权范围外出现差异的帧数 | 0 / 15,435 | 0 / 15,435 |
-| 终版通过验收 | 18 条视频、18 张封面 | 18 条视频、18 张封面 |
-| 新 Agent 不看旧对话接手改稿 | 3 / 3 | 3 / 3 |
+| Median time from request to independent verification | **64.73 s** | **123.09 s** |
+| Total frames re-encoded during revisions | 1,035 | 1,035 |
+| Changes outside the approved scope | 0 / 15,435 frames | 0 / 15,435 frames |
+| Final deliverables that passed | 18 videos, 18 covers | 18 videos, 18 covers |
+| Projects a fresh agent could edit without the chat history | 3 / 3 | 3 / 3 |
 
-我原先给 V2 定的指标是返工耗时减少 30%，实测反倒多花了 90.1%（按中位数算）。两组连重编的帧数都一样，局部重渲染能省的，Agent 自己写脚本也省了。倒是我这边，片子改完验一遍，导出、换个目录又验，费了不少时间。
+I was aiming to cut revision time by 30%. With Studio, the median went **up 90.1%**. I'd put a fair amount of work into avoiding unnecessary re-encodes. The agent writing its own scripts ended up re-encoding exactly as many frames. Studio spent a lot of time checking the files after the edit, again on export and once more after moving them to a new directory.
 
-质检另外测了一遍。63 个故意做错的样例和 63 个正常样例混在一起，只查文案及几何位置，能查出其中 18 个问题。加上像素比对，能查出 45 个。再用 OCR 读价签，能查出 54 个。余下 9 个缺印刷标识的参考原图，程序没法判定。
+I tested the visual checks separately, mixing 63 deliberately faulty examples with 63 clean ones. Text and layout rules caught 18 of the faults. Comparing pixels brought that up to 45. Reading the price with OCR brought it to 54. For the other nine, Studio couldn't tell whether the printed markings had changed because it had no reference photo to compare them with.
 
-18 对成片另找了个 Agent 抽帧盲评，全部平票。两组本就照着同一套参考画面改，拿这个结果评价广告拍得好不好，没什么意义。下一步我想先把同一次修改里重复做的校验省掉，再按[原来的办法](scripts/m3_lab/protocol.md)测一次。
+Another agent looked at sampled frames and covers without knowing which side was which. All 18 pairs tied. Both sides had to match the same reference frames, so that tells me very little about which ad anyone would prefer. Next I want to cut down on duplicate checks within a single edit and [run the comparison again](scripts/m3_lab/protocol.md).
 
 <a name="quickstart"></a>
+<a name="v2-快速体验"></a>
 
-## V2 快速体验
+## V2 quickstart
 
-只想跑上面那个保温杯例子，装好依赖即可，不用填 Key，也不用启动 V1 服务。以下在仓库根目录用 PowerShell 执行。
+The bottle demo runs offline once you've installed the dependencies. You don't need API keys, product photos or the V1 server. Run the commands below in PowerShell from the repository root.
 
-Python 3.10+，FFmpeg / FFprobe（需支持 H.264 解码、`libx264`、`libx264rgb` 和 `framehash`）。若没加到 PATH，可分别用 `STUDIO_FFMPEG`、`STUDIO_FFPROBE` 指定路径。
+You'll need Python 3.10+, FFmpeg and FFprobe. The FFmpeg build needs H.264 decoding, `libx264`, `libx264rgb` and `framehash`. If the executables aren't on your `PATH`, set `STUDIO_FFMPEG` and `STUDIO_FFPROBE` to their full paths.
 
 ```powershell
 python -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
 & $py -m pip install -r requirements.txt
 & $py -X utf8 -m app.studio doctor
-if ($LASTEXITCODE -ne 0) { throw "请先处理 doctor 报告的缺项" }
+if ($LASTEXITCODE -ne 0) { throw "Resolve the issues reported by doctor before continuing." }
 ```
 
-先出原片。同样是移到 `y=560`，`demo` 会在工程的 `requests/` 下生成两份请求。第一份 `strict.json` 就是拿来试遮挡的，报 `PROTECTED_OVERLAP`（退出码 3）才对。第二份允许自动避让，应算出 `applied_y=654`，重编 200 帧。
+Render the first cut. The demo puts two requests in the project's `requests/` directory. Both ask for `y=560`. I use `strict.json` to check that Studio rejects the overlap. Expect `PROTECTED_OVERLAP` and exit code 3. The second request allows Studio to find the nearest safe position. Look for `applied_y=654` and `estimated_encoded_frames=200`.
 
 ```powershell
 $root = "outputs/cup-" + [guid]::NewGuid().ToString("N").Substring(0, 8)
 & $py -X utf8 -m app.studio demo --root $root
-if ($LASTEXITCODE -ne 0) { throw "原版生成失败" }
+if ($LASTEXITCODE -ne 0) { throw "Could not render the first cut." }
 
 & $py -X utf8 -m app.studio plan --root $root --request requests/strict.json
-if ($LASTEXITCODE -ne 3) { throw "预期杯标保护规则拒绝这次请求" }
+if ($LASTEXITCODE -ne 3) { throw "Expected the logo protection check to reject this request." }
 
 $edit = "requests/raise-caption.json"
 $plan = & $py -X utf8 -m app.studio plan --root $root --request $edit | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0 -or $plan.status -ne "ready") { throw "计划未通过" }
+if ($LASTEXITCODE -ne 0 -or $plan.status -ne "ready") { throw "The edit plan is not ready." }
 $plan | Select-Object old_y, requested_y, applied_y, affected_frames, estimated_encoded_frames
 ```
 
-接着在同一窗口执行。`--expect-plan` 用的是上一步返回的计划 ID。最后一行打开审片页，可以同步播放修改前后两条片子，逐帧看，也可以循环播放接镜处。
+Keep the same PowerShell window open. `--expect-plan` ties the edit to the plan you just inspected. The last command opens a local review page where you can play both cuts in sync, step through them frame by frame and loop the transitions between shots.
 
 ```powershell
 $result = & $py -X utf8 -m app.studio apply --root $root --request $edit --expect-plan $plan.plan_id | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0) { throw "改稿失败" }
+if ($LASTEXITCODE -ne 0) { throw "Could not apply the edit." }
 $check = & $py -X utf8 -m app.studio verify --root $root --revision $result.revision | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0 -or -not $check.passed) { throw "复验失败" }
+if ($LASTEXITCODE -ne 0 -or -not $check.passed) { throw "Verification failed." }
 $check.comparison | Select-Object changed_frames, unchanged_frames, outside_changed_pixels
 Invoke-Item -LiteralPath "$root/$($result.review)"
 ```
 
-两条 `final.mp4` 分别在 `$root/revisions/r0001/`、`$root/revisions/r0002/`。审片页引用的是相对路径，要拷走的话把整个 `$root` 一起拷走。
+The two copies of `final.mp4` are in `$root/revisions/r0001/` and `$root/revisions/r0002/`. If you're handing the project to someone else, copy the whole `$root` directory. The review page uses relative paths.
 
 <details>
-<summary>用 Python SDK 改同一行字幕</summary>
+<summary>Make the same edit with the Python SDK</summary>
 
 ```python
 from pathlib import Path
@@ -144,15 +149,15 @@ if plan["status"] == "ready" and plan["estimated_encoded_frames"] <= 200:
     print(root / result["review"])
 ```
 
-上面“往上挪一点”这句话仍得由调用方转成具体参数。CLI 输入请求文件，标准输出为 UTF-8 JSON。SDK 出错抛 `StudioError`。详见 [M1 开发与验收](docs/07-V2.0-M1开发与验收.md)。
+The caller still has to turn “move it up a bit” into an edit request. The CLI reads a request file and writes one UTF-8 JSON object to stdout. The SDK raises `StudioError` on failure. See the [M1 notes](docs/07-V2.0-M1开发与验收.md) for the request format and recovery steps.
 
 </details>
 
 <details>
-<summary>导入自己的素材 / 一次出六版广告</summary>
+<summary>Import your footage or make six versions of an ad</summary>
 
-- **时间轴**　[导入 V1 任务或本地 MP4](docs/08-V2.0-M2开发与验收.md)。用 `scripts/accept_studio_m2.py` 可离线生成气泡水广告和几何动效短片。中文排版可用 `STUDIO_FONT` 指定字体文件。
-- **广告变体**　[准备品牌与商品清单](docs/09-V2.1-M3开发与验收.md)，用 `campaign create --manifest <清单路径> --dry-run` 预检。商品原图、实验成片、封面和可选 OCR 模型不随仓库分发。完整实验所需资料见[来源与许可](docs/10-V2.1-M3对照实验.md)和[复跑说明](scripts/m3_lab/README.md)。
+- [Import a V1 job or local MP4s](docs/08-V2.0-M2开发与验收.md). The offline examples in [`accept_studio_m2.py`](scripts/accept_studio_m2.py) include a grapefruit soda ad and a motion graphics short. Set `STUDIO_FONT` to a font file with Chinese glyphs for the Chinese captions.
+- [Prepare a brand and product manifest](docs/09-V2.1-M3开发与验收.md). Check it with `python -m app.studio campaign create --manifest <path> --dry-run`. The product photos, finished ads, covers and optional OCR model aren't in the repository. See [sources and licenses](docs/10-V2.1-M3对照实验.md) and [instructions for repeating the experiment](scripts/m3_lab/README.md).
 
 ```powershell
 & $py -X utf8 -m app.studio campaign --help
@@ -162,9 +167,9 @@ if plan["status"] == "ready" and plan["estimated_encoded_frames"] <= 200:
 </details>
 
 <details>
-<summary>V1 日常使用（给这双鞋子做个广告）</summary>
+<summary>Run the original V1 shoe ad example</summary>
 
-单进程、单 Worker。默认演示用本地占位图和 FFmpeg 合成，测试分镜、返工、质检和导出。V1 支持可选文生图接口，真实图生视频接口仍为预留。配置见 [.env.example](.env.example)。
+Use one process and one worker. The default setup uses placeholder images and FFmpeg to exercise the pipeline from storyboarding to export. V1 also has an optional text-to-image provider. See [`.env.example`](.env.example).
 
 ```powershell
 $env:MOCK_LLM = "1"
@@ -172,22 +177,24 @@ $env:GEN_PROVIDER = "mock"
 & .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-在另一个 PowerShell 窗口提交任务。可重复执行最后一行查询进度。
+Submit the job from a second PowerShell window. Repeat the last line to check progress.
 
 ```powershell
 $url = "http://127.0.0.1:8000/api/v1/tasks"
-$body = @{ topic = "给这双鞋子做个广告"; scene_count = 3 } | ConvertTo-Json
+$body = @{ topic = "Make an ad for these shoes."; scene_count = 2 } | ConvertTo-Json
 $task = Invoke-RestMethod -Method Post -Uri $url -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body))
 Invoke-RestMethod -Uri "$url/$($task.task_id)" | ConvertTo-Json -Depth 8
 ```
 
-返回 `SUCCEEDED` 后，从 `outputs/<task_id>/06_final/final.mp4` 查看成片。同目录的 `00_task.json` 和 `01_script/` 至 `05_review/` 记录分镜、提示词、关键帧、素材和质检结果。
+I used two shots here. With `scene_count = 3`, the mock adds a stock closing shot whose prompt contains none of the English keywords. V1 retries it twice, logs a warning and still exports the video. The mock narration, some diagnostic messages and the review pages are in Chinese.
+
+Once the job returns `SUCCEEDED`, open `outputs/<task_id>/06_final/final.mp4`. The same job directory contains `00_task.json` and folders `01_script/` through `05_review/` for the storyboard, prompts, keyframes, clips and review report.
 
 </details>
 
-## 测试
+## Tests
 
-[V2.1-M3](docs/09-V2.1-M3开发与验收.md) 在我本机跑了 436 项，全部通过（V1 原有 139 项）。LLM 及外部生成服务用 Mock，视频用本地 FFmpeg 实际编解码。
+All 436 tests passed on my machine for [V2.1-M3](docs/09-V2.1-M3开发与验收.md), including the original 139 V1 tests. This command mocks the external generation services and uses local FFmpeg for actual video encoding and decoding.
 
 ```powershell
 $env:PYTHON_DOTENV_DISABLED = "1"
@@ -196,10 +203,12 @@ $env:GEN_PROVIDER = "mock"
 & .\.venv\Scripts\python.exe -X utf8 -m pytest -o addopts= -q
 ```
 
-## 文档索引
+## Project notes and source code
 
-- **V1**　[最初的 PRD](docs/01-PRD.md) · [V1 架构设计](docs/02-架构设计.md) · [业界调研](docs/03-业界方案调研.md) · [架构图解](docs/04-架构图解.md) · [可靠性修复](docs/project-review-20261018.md) · [开发日志](docs/dev-log.md)
-- **V2 设计与实现**　[转型方案](docs/05-V2转型方案.md) · [开发交接](docs/06-V2开发交接提示词.md) · [局部改稿](app/studio/) · [时间轴](app/studio/timeline/) · [多版广告](app/studio/campaign/)
-- **验收与实验**　[M1 单镜修改](docs/07-V2.0-M1开发与验收.md) · [M2 跨镜复查](docs/08-V2.0-M2开发与验收.md) · [M3 六版交付](docs/09-V2.1-M3开发与验收.md) · [独立对照与盲评](docs/10-V2.1-M3对照实验.md)
+The project notes and experiment write-ups are in Chinese.
+
+- **V1** · [Original requirements](docs/01-PRD.md) · [Architecture](docs/02-架构设计.md) · [Related projects](docs/03-业界方案调研.md) · [Diagrams](docs/04-架构图解.md) · [Reliability fixes](docs/project-review-20261018.md) · [Development log](docs/dev-log.md)
+- **V2** · [Why I changed direction](docs/05-V2转型方案.md) · [Developer handoff](docs/06-V2开发交接提示词.md) · [Shot editing](app/studio/) · [Timeline](app/studio/timeline/) · [Ad variants](app/studio/campaign/)
+- **Verification** · [M1 single-shot edits](docs/07-V2.0-M1开发与验收.md) · [M2 shared effects and cuts](docs/08-V2.0-M2开发与验收.md) · [M3 six variants](docs/09-V2.1-M3开发与验收.md) · [Independent comparison and blind review](docs/10-V2.1-M3对照实验.md)
 
 [MIT License](LICENSE)
