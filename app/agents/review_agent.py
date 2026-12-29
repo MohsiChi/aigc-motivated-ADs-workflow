@@ -21,11 +21,8 @@ from pathlib import Path
 
 from app.agents.base import AgentContext, BaseAgent
 from app.core.models import Clip, Finding, PromptPack, ReviewReport, SceneVerdict, Storyboard
+from app.core.word_rules import BANNED_WORDS, _MOST_PATTERN, banned_terms
 
-BANNED_WORDS = ["第一", "顶级", "国家级", "绝对", "全网首发", "史上"]
-# "最"单独做正则：排除 最后/最新/最近/最多/最少/最终/最初 等合法词（审查发现的误伤），
-# 同时仍拦截 最好/最优/最低价 这类真极限词
-_MOST_PATTERN = re.compile(r"最(?![后新近多少终初])")
 _PARTICLES = set("的了是在有个给为和与就做都也还很更这那对把被从到")
 
 # 规则 -> (归属步骤, 严重级)。这是"返工路由 + 交付策略"的唯一真相来源。
@@ -135,9 +132,7 @@ class ReviewAgent(BaseAgent):
                 ("image_prompt", "image_prompt", p.image_prompt if p else ""),
                 ("video_prompt", "video_prompt", p.video_prompt if p else ""),
             ):
-                hits = [w for w in BANNED_WORDS if w in text]
-                if _MOST_PATTERN.search(text):
-                    hits.append("最*")
+                hits = banned_terms(text)
                 if hits:
                     add("R6", field, f"R6 {field_name}含极限词: {hits}")
 

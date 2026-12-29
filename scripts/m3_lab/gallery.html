@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';media-src 'self' file:;img-src 'self' file:;font-src 'self' file:;style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>PINLAB · 六版广告与返工实验</title>
+<style>
+@font-face{font-family:Space;src:url('sources/SpaceGrotesk.ttf')}*{box-sizing:border-box}
+:root{--ink:#132e2a;--deep:#0d2726;--paper:#f5f5ed;--lime:#d5ff65;--orange:#ed613a;--green:#277351;--line:#cad3c7}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Space,"Microsoft YaHei",system-ui,sans-serif}
+body,button,a{font-variant-numeric:tabular-nums}h1,h2,p,h3,figure{margin:0}h1,h2,h3{line-height:1.15}button,a{color:inherit;font:inherit;cursor:pointer}button{padding:0;border:none;background:none;text-align:left}
+a{text-decoration:none}a:hover{text-decoration:underline}button:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}img,video{display:block;width:100%}
+.wrap{width:min(1200px,91%);margin:auto}.dark{background:var(--deep);color:var(--paper)}
+nav,.spread,.row,header,.tabs,.download,footer,.facts,.chapters{display:flex;align-items:center;gap:18px}
+nav,.spread,header,footer{justify-content:space-between}nav{height:76px;border-bottom:1px solid #315350;font-size:14px}
+nav img{width:141px}nav .row{gap:36px}nav .version{color:#97baaf;font-size:13px}
+.hero{display:grid;grid-template-columns:1fr 1.02fr;align-items:center;column-gap:clamp(36px,7vw,96px);padding:34px 0 52px}
+.overline{font-size:13px;letter-spacing:.13em;font-weight:650;color:var(--green)}.dark .overline{color:var(--lime)}
+h1{margin:18px 0 20px;font-size:clamp(50px,6.2vw,90px);line-height:.98;letter-spacing:-.05em;font-weight:600}
+h1 span{color:var(--lime)}.sub{color:#b6d3c9;font-size:15px}.options{margin:30px 0 21px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.options button{padding:17px 13px;border:1px solid #41625c;border-radius:13px;display:flex;flex-direction:column;gap:7px}
+.options b{font-size:25px;line-height:1;color:#a1c9b5;font-weight:500}.options span{font-size:15px;font-weight:600}
+.options [aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--lime)}.options [aria-pressed=true] b{color:#39733e}
+.tabs{padding:3px;border:1px solid #42615a;border-radius:32px;gap:2px}.tabs button{font-size:14px;padding:7px 15px;color:#c8d8cf;border-radius:30px}
+.tabs [aria-pressed=true]{color:var(--deep);background:#f7fbef;font-weight:700}.download{font-size:14px;gap:16px;white-space:nowrap}
+.download a{border-bottom:1px solid #91ad9b;padding:5px 0}.download a:hover{text-decoration:none;color:var(--lime)}
+.screen{background:radial-gradient(ellipse at 50% 75%,#335f50,#193c36);height:clamp(470px,73vh,682px);overflow:hidden;display:grid;place-items:center;border-radius:22px;position:relative}
+.screen video{height:100%;width:100%;position:absolute;inset:0;object-fit:contain}
+section{padding:68px 0 72px}header{align-items:flex-end;flex-wrap:wrap;margin-bottom:30px}h2{font-size:clamp(30px,3.3vw,48px);letter-spacing:-.044em;font-weight:700;margin-top:10px}
+header p,.muted{color:#506963;font-size:15px}header a,article a,.link{color:var(--green);font-weight:650}
+.gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.gallery img{border-radius:12px;background:var(--ink);transition:transform .25s;aspect-ratio:3/4}.gallery button{display:block;width:100%}.gallery button:hover img{transform:translateY(-5px)}
+.gallery h3{font-size:17px;margin:15px 0 5px}.gallery span{color:#536d65;font-size:13px}.gallery .row{gap:14px;margin-top:6px;font-size:14px}
+.evidence{background:#e3e9dd}.evidence-grid{display:grid;grid-template-columns:.72fr 1fr;gap:34px;align-items:center}
+.chapters{flex-direction:column;align-items:stretch;gap:6px}.chapters button{border-radius:14px;display:flex;gap:18px;align-items:flex-start;padding:18px;border:1px solid transparent}
+.chapters [aria-pressed=true]{background:var(--paper);border-color:#ccd6c9}.chapters strong{font-size:19px}.chapters b{font-size:14px;color:var(--green);font-weight:600;padding-top:3px}
+.chapters small{display:block;font-size:14px;line-height:1.65;color:#466860;margin-top:3px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pair img{border-radius:13px;max-height:457px;object-fit:contain;aspect-ratio:1/1.27;background:var(--deep)}
+figcaption{color:#416354;font-size:14px;margin-top:10px}.facts{gap:24px;margin-bottom:28px}
+.facts>div{flex:1;border-top:1px solid var(--line);padding-top:16px}.facts b{display:block;font-size:clamp(32px,4vw,52px);line-height:1.24;letter-spacing:-.035em}
+.facts span{font-size:14px;color:#506963}.table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;font-size:15px;white-space:nowrap}
+th,td{padding:14px 13px;border-bottom:1px solid var(--line)}th{font-weight:600;color:#496057}th:first-child,td:first-child{text-align:left}
+tbody tr:last-child{background:#e5f3ce}td:first-child{font-weight:650}.note{max-width:930px;margin:23px 0 15px;color:#466059}
+.resources{display:flex;gap:11px;flex-wrap:wrap;margin-top:24px}.resources a{border:1px solid #afbdab;border-radius:26px;padding:9px 18px;font-size:14px}
+.resources a:hover{color:#f8fff4;text-decoration:none;background:#15362e}.deep{border-top:1px solid var(--line)}.deep h3{font-size:21px;margin:8px 0 11px}
+.deep .dual{display:grid;grid-template-columns:1fr 1fr;gap:60px}.deep p{color:#506963;font-size:15px}
+.deep a{color:var(--green);text-decoration:underline}footer{font-size:14px;padding:23px 0;color:#c2d9ce}
+@media(max-width:1000px){.gallery{grid-template-columns:repeat(3,1fr);gap:24px 15px}.spread{flex-wrap:wrap}.hero{grid-template-columns:.95fr 1fr;gap:30px}.options button{padding:14px 9px}.options span{font-size:14px}.evidence-grid{grid-template-columns:1fr}.chapters{display:grid;grid-template-columns:1fr 1fr}.pair{max-width:720px;margin:auto;width:100%}.facts{flex-wrap:wrap}.facts>div{min-width:40%}}
+@media(max-width:690px){.wrap{width:90%}nav{height:64px}nav img{width:102px}nav .version{display:none}nav .row{gap:14px;font-size:13px}.hero{grid-template-columns:1fr;padding:31px 0 35px;gap:21px}h1{font-size:48px;margin:15px 0;line-height:1.03}h1 br{display:none}h1 span{display:block}.overline{font-size:12px}.options{margin:22px 0 14px}.options button{gap:5px;padding:12px}.options b{font-size:20px}.tabs button{padding:5px 10px}.spread{gap:12px}.download{gap:13px;font-size:13px}.screen{height:clamp(410px,64vh,560px)}section{padding:43px 0}.gallery{grid-template-columns:repeat(2,1fr)}.chapters{grid-template-columns:1fr}.chapters button{padding:12px}.deep .dual{grid-template-columns:1fr;gap:25px}.facts{gap:15px}.facts span{font-size:13px}footer{flex-wrap:wrap}.sub{font-size:13px}}
+</style>
+<body>
+<div class="dark" id="top">
+<div class="wrap">
+<nav><img src="sources/pinlab.png" alt="PINLAB"><div class="row"><a href="#covers">封面</a><a href="#proof">返工对照</a><a href="#results">实测结果</a></div><span class="version">STUDIO　/　V2.1 M3</span></nav>
+<div class="hero">
+<div><div class="overline">PRODUCT STUDY　 /　 01</div>
+<h1>Raspberry Pi<br> <span>3 Model B+</span></h1>
+<p class="sub">3 种开场 × 2 种比例　 ·　10 秒　 ·　25 fps　 ·　静音</p>
+<div class="options" aria-label="选择开场">
+<button data-open="A" aria-pressed="true"><b>A</b><span>轮廓揭示</span></button>
+<button data-open="B" aria-pressed="false"><b>B</b><span>材质近景</span></button>
+<button data-open="C" aria-pressed="false"><b>C</b><span>工作台</span></button>
+</div>
+<div class="spread">
+<div class="tabs" aria-label="选择成片比例"><button aria-pressed="true" data-size="v">9:16 竖屏</button><button aria-pressed="false" data-size="s">1:1 方形</button></div>
+<div class="download"><a id="mp4" href="campaigns/board/videos/A-v.mp4" download>MP4 ↓</a><a id="png" href="campaigns/board/covers/A-v.png" download>封面 ↓</a></div>
+</div>
+<p class="sub" style="margin-top:18px">@@EDITION@@ 历史定价　<strong style="color:var(--lime)">US$@@AMOUNT@@</strong>　·　仅供本地测试</p>
+</div>
+<div class="screen"><video id="player" playsinline controls preload="metadata" aria-label="A 竖屏" poster="evidence/stills/A-v.jpg" src="campaigns/board/videos/A-v.mp4"></video></div>
+</div></div></div>
+<section id="covers" class="wrap">
+<header><div><div class="overline">01　/　CONTACT SHEET</div><h2>六张取自成片的封面</h2></div>
+<p>点击封面切换成片　·　720 × 960　·　RGB PNG</p></header>
+<div class="gallery">@@CARDS@@</div>
+</section>
+<section class="evidence" id="proof"><div class="wrap">
+<header><div><div class="overline">02　/　FRAME CHECK</div><h2>四轮返工，逐帧复核</h2></div><a href="campaigns/board/index.html">打开独立审片包 ↗</a></header>
+<div class="evidence-grid">
+<div class="chapters">
+<button data-step="local" aria-pressed="true"><b>01</b><div><strong>只移动 A 竖版字幕</strong><small>第二镜上移 40 像素。只重编 90 帧，其他 1,410 帧的解码摘要相同。</small></div></button>
+<button data-step="price" aria-pressed="false"><b>02</b><div><strong>同步两版历史定价</strong><small>6 个尾镜只需制作两份新片段。改动 2 张含价封面，510 个含价帧均已检查。</small></div></button>
+<button data-step="effect" aria-pressed="false"><b>03</b><div><strong>从一处时码追到六个分支</strong><small>第 119 帧报告了标识形变。候选隔离后恢复批准片段，原版没有被故障帧覆盖。</small></div></button>
+<button data-step="delivery" aria-pressed="false"><b>04</b><div><strong>只重排方形尾镜标识</strong><small>为平台遮挡预留位置，三条方形共用 85 帧新片段。三条竖版保持原样。</small></div></button>
+</div>
+<div class="pair" aria-live="polite">
+<figure><img id="before" src="evidence/stills/local-before.png" alt="修改前"><figcaption id="bl">改前 · A 竖版第 116 帧</figcaption></figure>
+<figure><img id="after" src="evidence/stills/local-after.png" alt="修改后"><figcaption id="al">改后 · A 竖版第 116 帧</figcaption></figure>
+</div>
+</div></div></section>
+<section id="results" class="wrap">
+<header><div><div class="overline">03　/　CONTROLLED TRIAL</div><h2>直接写脚本与使用 V2</h2></div>
+<p>3 款商品　·　每组 18 条片　·　每组 12 次反馈</p></header>
+<div class="facts"><div><b>@@DELIVERED@@ / 18</b><span>V2 最终交付通过</span></div><div><b>@@UNCHANGED@@</b><span>V2 授权外差异帧</span></div><div><b>@@MEDIAN@@ 秒</b><span>V2 返工中位时间</span></div><div><b>@@DELTA@@</b><span>V2 返工中位时间变化</span></div></div>
+<div class="table"><table><thead><tr><th>路径</th><th>首个商品冷启动</th><th>三次冷启动中位</th><th>返工中位</th><th>返工总计</th><th>重编帧数¹</th><th>提交前失败</th></tr></thead><tbody>@@RESULTS@@</tbody></table></div>
+<p class="note">@@FINDING@@</p>
+<p class="muted">¹ 仅计返工阶段。两组由独立 Agent 串行操作，使用同一份素材、绘制脚本、起始片和编码工具。计时包含脚本编写、调试、打包与独立验收。@@BLIND@@</p>
+<div class="resources"><a href="evidence/results.html">展开全部测量 ↗</a><a href="evidence/rounds.csv" download>逐轮记录 CSV ↓</a><a href="campaigns/keyboard/index.html">键盘电脑复测 ↗</a><a href="campaigns/slim/index.html">窄板复测 ↗</a></div>
+</section>
+<section class="wrap deep"><div class="dual">
+<div><h3>价格与用途</h3><p>本地能力测试，未投放。主片记录的是 Raspberry Pi 3 Model B+ 的 <a href="https://www.raspberrypi.com/news/raspberry-pi-3-model-bplus-sale-now-35/">2018 年首发定价</a>与<a href="https://www.raspberrypi.com/news/5-10-price-increases-for-some-4gb-and-8gb-products/">2025 年调整记录</a>，不提供当前销售报价。PINLAB 是评测用的原创标识。</p></div>
+<div><h3>来源与复核</h3><p>原图来自 Raspberry Pi Ltd 的<a href="https://www.raspberrypi.com/licensing/">开放文档</a>。经过轮廓裁切、合成与运镜的样片、帧图沿用 CC BY-SA 4.0。<a href="sources/NOTICE.txt">查看署名和字体许可</a>，或<a href="campaigns/board/manifest.json">检查交付清单</a>。</p></div>
+</div></section>
+<div class="dark"><footer class="wrap"><span>PINLAB　/　Studio V2.1-M3</span><a href="#top">返回播放器 ↑</a></footer></div>
+<script>
+const sel=q=>document.querySelector(q),many=q=>Array.from(document.querySelectorAll(q));
+let opening='A',shape='v';
+const player=sel('#player');
+function setMedia(autoplay=false){
+ const id=opening+'-'+shape, root='campaigns/board/';
+ many('[data-open]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.open===opening));
+ many('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===shape));
+ player.pause();
+ player.poster='evidence/stills/'+id+'.jpg';
+ player.src=root+'videos/'+id+'.mp4';
+ player.setAttribute('aria-label',opening+(shape==='s'?' 方形':' 竖屏'));
+ sel('#mp4').href=root+'videos/'+id+'.mp4';
+ sel('#png').href=root+'covers/'+id+'.png';
+ player.load();
+ if(autoplay)player.play().catch(()=>{});
+}
+many('[data-open]').forEach(b=>b.onclick=()=>{opening=b.dataset.open;setMedia(!player.paused)});
+many('[data-size]').forEach(b=>b.onclick=()=>{shape=b.dataset.size;setMedia(!player.paused)});
+many('[data-id]').forEach(b=>b.onclick=()=>{[opening,shape]=b.dataset.id.split('-');setMedia(true);player.scrollIntoView({block:'center'})});
+const tags={local:['改前','改后','A 竖版第 116 帧'],price:['首发价','调整价','B 竖版第 218 帧'],effect:['隔离候选','已复原','A 竖版第 119 帧局部'],delivery:['左上','居中','A 方形第 224 帧']};
+many('[data-step]').forEach(b=>b.onclick=()=>{
+ const k=b.dataset.step,labels=tags[k];
+ many('[data-step]').forEach(a=>a.setAttribute('aria-pressed',a===b));
+ for(const n of ['before','after'])sel('#'+n).src='evidence/stills/'+k+'-'+n+'.png';
+ sel('#bl').textContent=labels[0]+' · '+labels[2];sel('#al').textContent=labels[1]+' · '+labels[2];
+});
+</script>
+</body></html>

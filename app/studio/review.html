@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$project · $revision 画面复核</title>
+<style>
+:root{color-scheme:dark;--bg:#101616;--line:#303938;--ink:#f0f4ed;--muted:#abb8b4;--acid:#e2fc77;--warn:#ffaf8a;--slab:#19201f;--mono:"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1130px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+header,nav,.row,.toolbar,.controls,.identity,.switch,figcaption,.links{display:flex;align-items:center;gap:16px}
+header,.row,.toolbar,figcaption{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line)}
+a,button{color:inherit;text-decoration:none;font:inherit}
+a,button,label,input{cursor:pointer}
+a:hover{color:var(--acid)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acid);outline-offset:4px}
+nav{gap:28px;color:var(--muted);font-size:14px}
+nav a:last-child,.links a{color:var(--acid)}
+.identity{font:bold 16px/1 Arial,sans-serif;letter-spacing:.11em;gap:11px}
+.identity span{font-weight:400;font-size:13px;color:var(--muted);border-left:1px solid #58615e;padding-left:12px}
+.identity svg{height:26px;width:32px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(30px,3.2vw,44px);line-height:1.35;letter-spacing:-.025em;font-weight:650}
+h2{font-size:clamp(23px,2.4vw,30px);font-weight:600}
+h3{font:20px var(--mono)}
+small,.subtle,footer{color:var(--muted)}
+small{font-size:13px}
+b{font-weight:600}
+code,output,figcaption strong,.eyebrow,.metric b{font-family:var(--mono);font-weight:400}
+.eyebrow{color:var(--acid);text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-bottom:9px}
+section{padding-top:50px;margin-top:48px;border-top:1px solid var(--line)}
+#compare{padding-top:34px;margin-top:0;border:0}
+.intro{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;margin-bottom:28px}
+.intro p{color:var(--muted);margin-top:8px}
+.intro p b{color:var(--ink)}
+.status{border-left:1px solid var(--line);padding-left:26px}
+.status b{display:block;color:var(--acid);margin-bottom:4px}
+.status b:before{content:"";display:inline-block;vertical-align:2px;margin-right:10px;width:8px;height:8px;border-radius:50%;background:var(--acid)}
+.toolbar{margin:16px 0;flex-wrap:wrap;gap:12px}
+button{padding:8px 16px;line-height:1.4;background:var(--slab);border:1px solid #45504d;border-radius:7px;font-size:14px;transition:background .15s}
+button:hover{background:#34413e}
+button[aria-pressed=true],button.primary{color:#111c17;background:var(--acid);border-color:var(--acid);font-weight:600}
+.switch{gap:4px}
+.switch button{font-family:var(--mono)}
+label{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:14px}
+input[type=checkbox]{accent-color:var(--acid);width:16px;height:16px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.5vw,20px)}
+figcaption{font-size:16px;gap:8px;padding:12px 0;border-top:2px solid #687371}
+figcaption span{color:var(--muted);font:13px var(--mono)}
+figcaption strong{margin-left:auto;font-size:15px}
+.request figcaption,.request figcaption span{color:var(--warn);border-color:var(--warn)}
+.after figcaption{border-color:var(--acid);color:var(--acid)}
+.image,.zoom,.pair a{position:relative;overflow:hidden;border-radius:6px}
+img,video{display:block;width:100%;height:auto}
+.zoom{margin-top:12px}
+.box{position:absolute;$area;outline:2px dashed white;outline-offset:1px;box-shadow:0 0 0 2px #0005}
+.request .box{outline:2px solid #ff613b;box-shadow:0 0 0 2px #7a230a;background:#ff70401c}
+.clean .box{display:none}
+.note{display:flex;gap:8px 20px;justify-content:space-between;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;background:var(--slab);border-radius:8px;margin-top:28px;padding:24px}
+.metric{border-left:1px solid #394340;padding-left:24px}
+.metric:first-child{border:none;padding-left:0}
+.metric b{font-size:clamp(26px,3vw,36px);color:var(--acid);display:block;line-height:1.2}
+.metric span{display:block;margin-top:7px}
+#player{padding-top:26px}
+.videos{--height:clamp(300px,calc(100svh - 286px),680px);max-width:740px;
+ max-width:calc(var(--height) * 2 * $frame_width / $frame_height + 18px);
+ margin:16px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+video{background:black;aspect-ratio:$frame_width/$frame_height;border-radius:6px}
+.videos figcaption{border:0;font-size:14px;padding-top:6px}
+.controls{margin-top:16px;flex-wrap:wrap;gap:10px}
+.controls output{margin-left:auto}
+#player .toolbar{justify-content:center}
+#scrub{display:block;margin:22px 0 4px;width:100%;accent-color:var(--acid)}
+.timeline{display:flex;justify-content:space-between;color:var(--muted);font:13px var(--mono)}
+.timeline span:nth-child(2){color:var(--acid)}
+.alert{color:var(--warn);text-align:center}
+.cutgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:22px}
+article{border-top:1px solid #53605c;padding-top:14px}
+.pair{display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;align-items:center;margin-top:12px;color:var(--muted);font-size:14px}
+.pair span{position:absolute;bottom:8px;left:8px;font:14px var(--mono);background:#111c;border-radius:4px;padding:3px 7px}
+table{margin-top:22px;border-collapse:collapse;width:100%;text-align:left;font-size:15px}
+td,th{padding:18px 10px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child,th:first-child{padding-left:0}
+td:last-child{color:var(--acid)}
+th{font-weight:400;color:var(--muted);font-size:14px}
+.links{gap:22px;flex-wrap:wrap;margin-top:24px}
+footer{margin:48px auto 0;border-top:1px solid var(--line);padding-block:24px 40px;font-size:13px}
+@media(min-width:741px) and (max-height:850px){
+ main,header,footer{max-width:clamp(910px,calc(168svh - 275px),1130px)}
+ header{height:56px}#compare{padding-top:20px}.intro{margin-bottom:12px}
+ .intro p{margin-top:4px}h1{font-size:32px}.toolbar{margin:12px 0}figcaption{padding:9px 0}
+}
+@media(max-width:740px){
+ header{height:60px}nav{gap:14px;font-size:13px}nav a:first-child,.identity span,figcaption span{display:none}
+ .intro{display:block;margin-bottom:22px}.status{padding:0;border:0;margin-top:12px;display:flex;gap:14px;flex-wrap:wrap}
+ .toolbar{margin:10px 0}section{padding-top:30px;margin-top:34px}
+ .cutgrid{grid-template-columns:1fr;gap:30px}
+ .controls{gap:6px}.controls button,button{padding:8px 10px;font-size:13px}
+ .metrics{padding:14px;gap:10px}.metric{padding-left:10px}.metric span{font-size:13px}
+ .metric small{display:none}
+ figcaption,figcaption strong{font-size:13px}figcaption{gap:4px}
+ .box{outline-width:1px}.request .box{outline-width:1px}
+ table{font-size:13px}.row{flex-wrap:wrap;gap:8px}td,th{padding:12px 5px}
+}
+@media(max-width:510px){
+ .identity{font-size:14px;letter-spacing:0;gap:6px}.identity svg{width:24px}
+ nav{gap:12px}nav a:nth-child(3){display:none}
+ .still figcaption{display:block}.still figcaption strong{display:block}
+ .zoom{margin-top:7px}.metrics{grid-template-columns:1fr;padding:16px}
+ .metric{display:flex;align-items:center;gap:12px;border:0;padding:0}.metric b{font-size:22px;min-width:48px}
+ .metric span{margin:0}.note{gap:3px}.controls output{margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="identity"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M8 3H3v20h5M24 3h5v20h-5M12 7l10 6-10 6Z" fill="none" stroke="#e2fc77" stroke-width="2.5" stroke-linejoin="round"/></svg>STUDIO <span>画面复核</span></div>
+  <nav><a href="#compare">帧对照</a><a href="#player">双片联播</a><a href="#cuts">切点</a><a href="#checks">检查报告 ↓</a></nav>
+</header>
+<main>
+<section id="compare">
+  <div class="intro"><div>
+    <div class="eyebrow">01 &nbsp; / &nbsp; $project &nbsp; / &nbsp; $parent → $revision</div>
+    <h1>$headline</h1>
+    <p>$reason 采用 <b>y = $applied</b>，$gap。</p>
+  </div><div class="status"><b>工程复验通过</b><small>构图与最终采用仍需人审</small></div></div>
+  <div class="toolbar">
+    <div class="switch" aria-label="切换对照帧">$buttons</div>
+    <label><input id="overlay" type="checkbox" checked> 显示保护框</label>
+  </div>
+  <div class="gallery">$proof</div>
+  <div class="note"><span>下排为同一区域放大。中栏仅模拟请求位置，框线只在本页显示。</span><code>$scene · $layer.y · [$start, $end)</code></div>
+  <div class="metrics">
+    <div class="metric"><b>$moved</b><span>帧重新编码</span><small>只合成 $scene · 沿用无损底片</small></div>
+    <div class="metric"><b>$safe</b><span>帧解码摘要完全相同</span><small>复用片段 $preserved</small></div>
+    <div class="metric"><b>$outside</b><span>框外变化像素数</span><small>编码前 · 新旧字幕框并集外</small></div>
+  </div>
+</section>
+<section id="player">
+  <div class="eyebrow">02 &nbsp; / &nbsp; PLAYBACK</div>
+  <div class="row"><h2>双片联播</h2><small>$frame_width × $frame_height &nbsp; · &nbsp; $fps fps &nbsp; · &nbsp; $seconds 秒 &nbsp; · &nbsp; 静音</small></div>
+  <div class="videos">
+    <figure><video muted playsinline preload="metadata" poster="$focus-before.png" src="../../$parent/final.mp4" aria-label="原版成片"></video>
+    <figcaption>原版 · $parent<a href="../../$parent/final.mp4">打开 MP4 ↗</a></figcaption></figure>
+    <figure><video muted playsinline preload="metadata" poster="$focus-after.png" src="../final.mp4" aria-label="修订成片"></video>
+    <figcaption>修订版 · $revision<a href="../final.mp4">打开 MP4 ↗</a></figcaption></figure>
+  </div>
+  <div class="controls">
+    <button class="primary" id="play">同步播放</button><button id="stepBack">前一帧</button><button id="stepNext">后一帧</button>
+    <button id="loop" aria-pressed="false">循环本镜</button><button id="reset">回到片头</button>
+    <output id="counter">帧 $focus / $total</output>
+  </div>
+  <input id="scrub" type="range" min="0" value="$focus" aria-label="按帧定位">
+  <div class="timeline"><span>0</span><span>$scene &nbsp; [$start, $end)</span><span>$total</span></div>
+  <div class="alert" role="status"></div>
+</section>
+<section id="cuts">
+  <div class="eyebrow">03 &nbsp; / &nbsp; HARD CUTS</div>
+  <div class="row"><h2>切点两侧</h2><small>点击静帧查看原始尺寸，或联播切点前后各半秒。</small></div>
+  <div class="cutgrid">$cuts</div>
+</section>
+<section id="checks">
+  <div class="eyebrow">04 &nbsp; / &nbsp; VERIFICATION</div>
+  <div class="row"><h2>检查报告</h2><small>帧从 0 起算，区间含起点、不含终点。</small></div>
+  <table>
+    <thead><tr><th>检查项</th><th>实测结果</th><th>判定</th></tr></thead>
+    <tbody>
+      <tr><td>修改权限</td><td><code>$scene.$layer.y</code> 从 $old 改为 $applied，请求值 $requested。</td><td>通过</td></tr>
+      <tr><td>字幕落点</td><td>解码后 $tested 帧均位于 [$applied, $card_bottom)，字形最低命中率 $min_glyph。</td><td>通过</td></tr>
+      <tr><td>保护图案</td><td>前景最低命中率 $min_mark &nbsp; <button data-seek="$worst">查看帧 $worst</button></td><td>通过</td></tr>
+      <tr><td>画面范围</td><td>编码前框外 $outside 像素改变 &nbsp; <button data-seek="$peak">最大变化帧 $peak</button></td><td>通过</td></tr>
+      <tr><td>锁定镜头</td><td>$safe 帧 YUV420P 解码哈希一致，复用原始片段。</td><td>通过</td></tr>
+      <tr><td>时间与封装</td><td>$total 帧时间戳连续，逐帧匹配各片段。H.264，方形像素，无音轨。</td><td>通过</td></tr>
+    </tbody>
+  </table>
+  <div class="links"><a href="../verification.json">复验报告 ↗</a><a href="../frames.json">逐帧明细 ↗</a><a href="../plan.json">已审计划 ↗</a><a href="../receipt.json">执行收据 ↗</a></div>
+</section>
+</main>
+<footer>STUDIO &nbsp; / &nbsp; 本地审片 &nbsp; · &nbsp; 像素检查基于工程提供的参考图与颜色掩码。请人工确认商品声明、构图和动效。</footer>
+<script>
+"use strict";
+const spec = $meta;
+const byId = id => document.getElementById(id);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const movies = all("video");
+const scrub = byId("scrub");
+const play = byId("play");
+const loop = byId("loop");
+const warning = document.querySelector(".alert");
+let position = spec.focus, range = null, playing = false, animation = null;
+scrub.max = spec.frames-1;
+const time = n => (n+.25)/spec.fps;
+function display(n) {
+  position = Math.max(0, Math.min(spec.frames-1,n));
+  scrub.value = position;
+  byId("counter").textContent = "帧 "+position+"  ·  "+(position/spec.fps).toFixed(2)+" s";
+}
+function seek(n) {
+  display(n);
+  movies.forEach(video => { if(video.readyState >= 1) video.currentTime = time(position); });
+}
+function pause() {
+  playing = false;
+  cancelAnimationFrame(animation);
+  movies.forEach(video => video.pause());
+  play.textContent = "同步播放";
+}
+function tick() {
+  if(!playing) return;
+  const [first, second] = movies;
+  const n = Math.floor(first.currentTime*spec.fps);
+  if(range && n>=range[1]) {
+    seek(range[0]);
+    if(first.ended || second.ended) start();
+  } else if(first.ended || n>=spec.frames) {
+    pause();
+    display(spec.frames-1);
+    return;
+  } else {
+    display(n);
+    if(!second.seeking && Math.abs(first.currentTime-second.currentTime) > 1.5/spec.fps)
+       second.currentTime = first.currentTime;
+  }
+  animation=requestAnimationFrame(tick);
+}
+async function start() {
+  if(position >= spec.frames-1) seek(range ? range[0] : 0);
+  warning.textContent="";
+  try {
+    playing = true;
+    play.textContent="暂停";
+    await Promise.all(movies.map(video => video.play()));
+    cancelAnimationFrame(animation);
+    if(playing) animation=requestAnimationFrame(tick);
+  } catch(error) {
+    if(!playing) return;
+    pause();
+    warning.textContent="浏览器无法联播，请用上方 MP4 链接打开成片。";
+  }
+}
+function loopRange(next) {
+  range = next;
+  loop.setAttribute("aria-pressed",String(!!range));
+  loop.textContent = range ? "退出循环" : "循环本镜";
+}
+function jump(n) { pause(); loopRange(null); seek(n); }
+function showPlayer() { byId("player").scrollIntoView({block:"start"}); }
+movies.forEach(video => {
+  video.addEventListener("loadedmetadata",() => {if(!playing) video.currentTime=time(position);});
+  video.addEventListener("error",() => {warning.textContent="请确认在本地使用支持 H.264 的浏览器打开，并保留完整版本目录。";});
+});
+seek(position);
+play.onclick=() => playing ? pause() : start();
+byId("reset").onclick=() => jump(0);
+byId("stepBack").onclick=() => jump(position-1);
+byId("stepNext").onclick=() => jump(position+1);
+scrub.oninput=() => jump(Number(scrub.value));
+loop.onclick=() => {
+  if(range) return loopRange(null);
+  loopRange([spec.start,spec.end]); seek(spec.start); start();
+};
+all("[data-loop]").forEach(button => button.onclick=() => {
+  const center=Number(button.dataset.loop), radius=Math.round(spec.fps/2);
+  loopRange([Math.max(0,center-radius), Math.min(spec.frames,center+radius)]);
+  seek(range[0]); showPlayer(); start();
+});
+all("[data-seek]").forEach(button => button.onclick=() => {jump(Number(button.dataset.seek));showPlayer();});
+byId("overlay").onchange = event => document.querySelector(".gallery").classList.toggle("clean",!event.target.checked);
+all("[data-index]").forEach(button => button.onclick=() => {
+  const frame=Number(button.dataset.index);
+  all("[data-index]").forEach(other => other.setAttribute("aria-pressed",String(other===button)));
+  all("[data-frame]").forEach(image => image.src=frame+"-"+image.dataset.frame+".png");
+  jump(frame);
+});
+</script>
+</body>
+</html>

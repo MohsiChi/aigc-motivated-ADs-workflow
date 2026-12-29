@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Studio · 两次局部改稿</title>
+<style>
+*{box-sizing:border-box}body{--ink:#ecf1ef;--soft:#a3b4b7;--line:#2a3d43;--mint:#abf2cd;background:#0b1419;color:var(--ink);font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;margin:auto;padding:28px 4vw 55px;max-width:1270px}
+header,nav,.pair,.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:17px;border-bottom:1px solid var(--line)}
+header i{display:inline-block;background:var(--mint);height:15px;width:20px;transform:skew(-25deg);margin:0 16px 0 6px;box-shadow:7px 0 #2b6654}
+small,.tag,output{font:13px/1.6 Consolas,monospace;letter-spacing:.035em;color:var(--mint)}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(28px,3.3vw,43px);line-height:1.2;letter-spacing:-.035em;margin:34px 0 10px}
+h2{font-size:23px;line-height:1.35;letter-spacing:-.02em;margin-top:7px}
+p{color:var(--soft);max-width:62em}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}
+nav{justify-content:flex-start;gap:16px;margin-top:16px}
+nav a:first-child{background:var(--mint);color:#0b241d;border-radius:5px;padding:7px 16px;font-weight:600}
+.grid{display:grid;gap:22px;grid-template-columns:minmax(300px,.89fr) minmax(475px,1.8fr);margin:26px 0 36px}
+article{background:#121f25;border-radius:10px;overflow:hidden;border:1px solid #21343b;min-width:0}
+article>div{padding:21px 23px 23px}article p{margin-top:10px;line-height:1.65}
+video,img{width:100%;display:block;background:#081116}video{max-height:580px}video[poster]{object-fit:contain}
+code{font:15px/1.5 Consolas,monospace;color:#d8efea}
+.result{margin-top:17px;border-top:1px solid var(--line);padding-top:12px}.pair{padding:5px 0;color:#b3c3c4}
+strong{font-weight:600;color:var(--ink)}
+section{border-top:1px solid var(--line);padding:22px 0}section .grid{align-items:start;grid-template-columns:1fr 1fr}
+aside{font-size:14px;color:var(--soft)}.rig{width:100%;border-collapse:collapse;margin-top:16px}td,th{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:#8cb4ac}td{font-variant-numeric:tabular-nums}.more{padding-top:16px}
+footer{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:920px){body{padding:17px 18px 36px}.grid,section .grid{grid-template-columns:1fr;gap:20px}video{max-height:60vh}article>div{padding:18px}td,th{padding:9px 3px;font-size:14px}nav{gap:13px}}
+</style></head>
+<body>
+<header><strong><i></i> STUDIO　<small>V2.0-M2</small></strong><a href="acceptance.json">完整验收记录 ↗</a></header>
+<h1>两条片子，两次局部改稿</h1>
+<p>在竖屏广告里避开商品，在横屏动效里收窄摆动。下方可直接播放修订版，打开审片页可同步查看原版、接镜和逐帧测量。</p>
+<main class="grid">
+<article>
+<video id="soli" controls muted playsinline preload="metadata" src="soli/revisions/r0002/final.mp4" poster="soli/revisions/r0002/review/after-125.png"></video>
+<div><small>01　/　V1 导入　·　10.00 s</small><h2>SOLI 西柚气泡水</h2>
+<p>第二镜字幕上移 173 像素，与罐身保护区留出 26 像素。同步更新两侧接镜。</p>
+<div id="soli-report" class="result"></div>
+<nav><a href="soli/revisions/r0002/review/index.html">对照审片</a><a href="soli/revisions/r0001/final.mp4">原版</a><a href="soli/revisions/r0002/verification.json">复验</a></nav>
+</div></article>
+<article>
+<video id="orbit" controls muted playsinline preload="metadata" src="orbit/revisions/r0002/final.mp4" poster="orbit/revisions/r0002/review/after-18.png"></video>
+<div><small>02　/　自有素材　·　8.00 s</small><h2>Orbital Forms · 形流</h2>
+<p>从第 18 帧定位共享运动效果。两镜摆幅从 64 降至 18 像素，复查两组轮廓和 15 帧高光交接，锁定结尾。</p>
+<div id="orbit-report" class="result"></div>
+<nav><a href="orbit/revisions/r0002/review/index.html">对照审片</a><a href="orbit/revisions/r0001/final.mp4">原版</a><a href="orbit/revisions/r0002/verification.json">复验</a>
+<a href="evidence/orbit/local-only.json">单镜方案</a><a href="evidence/orbit/blocked.json">越权拦截</a></nav>
+<p class="more"><a href="orbit/revisions/r0002/review/storyboard.png"><img alt="形流分镜联系表" src="orbit/revisions/r0002/review/storyboard.png"></a></p></div></article>
+</main>
+<section>
+<div class="heading"><h2>故障回归 · 独立评估组</h2><a href="rig/results.json">测量明细 ↗</a></div>
+<div class="grid"><div>
+<video controls muted playsinline preload="metadata" src="rig/evaluation/faults.mp4"></video>
+<nav><a href="rig/evaluation/clean.mp4">播放正常对照</a><a href="rig/evaluation/faults.mp4">故障样片</a><a href="rig/evaluation/truth.json">注入记录</a></nav>
+<p class="more">用已知运动轨迹和独立锚点分开检查形状、位置与边沿。按事件类别和完整起止帧匹配。结果仅适用于本次标注图形。</p>
+<table class="rig"><thead><tr><th>注入类型</th><th>实测区间</th><th>持续时间</th></tr></thead>
+<tbody><!--EVENTS--></tbody></table>
+</div><a href="rig/evaluation/evidence.png"><img src="rig/evaluation/evidence.png" alt="四组正常与故障画面对照"></a></div>
+</section>
+<section><div class="heading"><h2>再验证两件事</h2><a href="evidence/independent.json">解码帧与视频包比对 ↗</a></div>
+<p>在完整副本里故意扭曲第 18 帧的图形、擦除第 68 帧的高光。两次发布都被拦截。再分别恢复原版，检查 450 帧和两个完整 MP4 文件。</p>
+<nav><a href="evidence/faults/orbit/failure.png">轮廓故障帧</a><a href="evidence/faults/soli/failure.png">高光缺失帧</a><a href="evidence/faults/summary.json">阻断记录</a><a href="evidence/restore/summary.json">恢复记录</a><a href="evidence/marker-contrast.json">高光测量</a></nav></section>
+<footer><aside>两条成片均为静音 H.264。工程检查已通过，创意采用和最终批准留给审片人。</aside><a href="evidence/soli/plan.json">广告计划</a><a href="evidence/orbit/plan.json">动效计划</a></footer>
+<script>
+const reports=/*DATA*/;
+for(const [id,r] of Object.entries(reports)){
+ const host=document.getElementById(id+"-report"),c=r.comparison,a=r.authorization;
+ const line=(title,value)=>{
+  const row=document.createElement("div"), label=document.createElement("strong");
+  row.className="pair";row.append(title);label.textContent=value;row.append(label);host.append(row)
+ };
+ line("重编码",a.reencoded_frames+" / "+r.media.frames+" 帧");
+ line("复用帧差异",c.reused_differences+" / "+c.reused_frames+" 帧");
+ line("编码前授权框外变化",a.raw_outside_changed_pixels+" 像素");
+ line("高光中心最大偏差",Math.max(...r.transitions.map(t=>t.max_error_px)).toFixed(3)+" px");
+}
+for(const v of document.querySelectorAll("video"))v.addEventListener("play",()=>{
+ for(const other of document.querySelectorAll("video"))if(other!==v)other.pause()
+});
+</script>
+</body></html>
